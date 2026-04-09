@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mango Farm Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff9a56, #ff6b6b);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .user-panel {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .role-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .worker-btn { background: #ff6b6b; color: white; }
+        .owner-btn { background: #4ecdc4; color: white; }
+
+        .role-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .dashboard {
+            padding: 40px;
+            display: none;
+        }
+
+        .active { display: block; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+        }
+
+        .profit-section {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .profit-number {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .data-log {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .log-entry {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #4facfe;
+        }
+
+        .log-date {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌿 Mango Farm Management</h1>
+            <p>Track production, investments, and profits in real-time</p>
+        </div>
+
+        <!-- Login Panel -->
+        <div id="loginPanel" class="dashboard active">
+            <div class="user-panel">
+                <button class="role-btn worker-btn" onclick="loginAs('worker')">👷 Worker Login</button>
+                <button class="role-btn owner-btn" onclick="loginAs('owner')">💼 Owner Login</button>
+            </div>
+        </div>
+
+        <!-- Worker Dashboard -->
+        <div id="workerDashboard" class="dashboard">
+            <h2>👷 Worker Dashboard</h2>
+            <div class="stats-grid" id="workerStats"></div>
+            
+            <div class="form-group">
+                <label>Number of Trees</label>
+                <input type="number" id="treesInput" placeholder="Enter number of trees">
+            </div>
+            
+            <div class="form-group">
+                <label>Mangoes per Tree</label>
+                <input type="number" id="mangoesPerTreeInput" placeholder="Enter mangoes per tree">
+            </div>
+            
+            <button class="btn btn-success" onclick="workerUpdateData()">📊 Update Farm Data</button>
+            
+            <div class="data-log">
+                <h3>📋 Recent Updates</h3>
+                <div id="logEntries"></div>
+            </div>
+        </div>
+
+        <!-- Owner Dashboard -->
+        <div id="ownerDashboard" class="dashboard">
+            <h2>💼 Owner Dashboard</h2>
+            <div class="stats-grid" id="ownerStats"></div>
+            
+            <div class="form-group">
+                <label>Investment per Year (₹)</label>
+                <input type="number" id="investmentInput" placeholder="Enter annual investment">
+            </div>
+            
+            <div class="form-group">
+                <label>Price per Dozen (₹)</label>
+                <input type="number" id="pricePerDozenInput" placeholder="Enter price per dozen">
+            </div>
+            
+            <button class="btn" onclick="ownerCalculateProfit()">💰 Calculate Profit</button>
+            
+            <div class="profit-section" id="profitSection" style="display: none;">
+                <div class="profit-number" id="profitAmount">₹0</div>
+                <h3>Annual Profit</h3>
+                <p id="profitDetails"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Farm data stored in localStorage
+        let farmData = JSON.parse(localStorage.getItem('mangoFarmData')) || {
+            trees: 500,
+            mangoesPerTree: 200,
+            investment: 500000,
+            pricePerDozen: 300,
+            logs: []
+        };
+
+        let currentUser = null;
+
+        function loginAs(role) {
+            currentUser = role;
+            document.getElementById('loginPanel').classList.remove('active');
+            document.getElementById(role + 'Dashboard').classList.add('active');
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            if (currentUser === 'worker') {
+                updateWorkerStats();
+            } else if (currentUser === 'owner') {
+                updateOwnerStats();
+                updateLogEntries();
+            }
+        }
+
+        function updateWorkerStats() {
+            const statsDiv = document.getElementById('workerStats');
+            statsDiv.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${farmData.trees.toLocaleString()}</div>
+                    <div class="stat-label">Total Trees</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${farmData.mangoesPerTree}</div>
+                    <div class="stat-label">Mangoes per Tree</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${Math.floor((farmData.trees * farmData.mangoesPerTree) / 12).toLocaleString()}</div>
+                    <div class="stat-label">Total Dozens/Year</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${(farmData.trees * farmData.mangoesPerTree).toLocaleString()}</div>
+                    <div class="stat-label">Total Mangoes/Year</div>
+                </div>
+            `;
+            
+            document.getElementById('treesInput').value = farmData.trees;
+            document.getElementById('mangoesPerTreeInput').value = farmData.mangoesPerTree;
+        }
+
+        function updateOwnerStats() {
+            const totalMangoes = farmData.trees * farmData.mangoesPerTree;
+            const totalDozens = Math.floor(totalMangoes / 12);
+            const revenue = totalDozens * farmData.pricePerDozen;
+            
+            document.getElementById('ownerStats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${farmData.trees.toLocaleString()}</div>
+                    <div class="stat-label">Total Trees</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${totalMangoes.toLocaleString()}</div>
+                    <div class="stat-label">Total Mangoes/Year</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${totalDozens.toLocaleString()}</div>
+                    <div class="stat-label">Total Dozens/Year</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">₹${farmData.investment.toLocaleString()}</div>
+                    <div class="stat-label">Annual Investment</div>
+                </div>
+            `;
+            
+            document.getElementById('investmentInput').value = farmData.investment;
+            document.getElementById('pricePerDozenInput').value = farmData.pricePerDozen;
+        }
+
+        function workerUpdateData() {
+            const trees = parseInt(document.getElementById('treesInput').value) || farmData.trees;
+            const mangoesPerTree = parseInt(document.getElementById('mangoesPerTreeInput').value) || farmData.mangoesPerTree;
+            
+            // Add log entry
+            const logEntry = {
+                date: new Date().toLocaleString(),
+                trees: trees,
+                mangoesPerTree: mangoesPerTree,
+                user: 'Worker'
+            };
+            farmData.logs.unshift(logEntry);
+            farmData.logs = farmData.logs.slice(0, 10); // Keep only last 10 entries
+            
+            farmData.trees = trees;
+            farmData.mangoesPerTree = mangoesPerTree;
+            
+            localStorage.setItem('mangoFarmData', JSON.stringify(farmData));
+            
+            alert('✅ Data updated successfully! Owner can now see the updates.');
+            updateDashboard();
+        }
+
+        function ownerCalculateProfit() {
+            const investment = parseInt(document.getElementById('investmentInput').value) || farmData.investment;
+            const pricePerDozen = parseInt(document.getElementById('pricePerDozenInput').value) || farmData.pricePerDozen;
+            
+            farmData.investment = investment;
+            farmData.pricePerDozen = pricePerDozen;
+            localStorage.setItem('mangoFarmData', JSON.stringify(farmData));
+            
+            const totalMangoes = farmData.trees * farmData.mangoesPerTree;
+            const totalDozens = Math.floor(totalMangoes / 12);
+            const revenue = totalDozens * pricePerDozen;
+            const profit = revenue - investment;
+            
+            document.getElementById('profitAmount').textContent = `₹${profit.toLocaleString()}`;
+            document.getElementById('profitDetails').innerHTML = `
+                <strong>Revenue:</strong> ₹${revenue.toLocaleString()} (${totalDozens.toLocaleString()} dozens × ₹${pricePerDozen})<br>
+                <strong>Investment:</strong> ₹${investment.toLocaleString()}<br>
+                <strong>Profit Margin:</strong> ${(profit/revenue*100).toFixed(1)}%
+            `;
+            
+            document.getElementById('profitSection').style.display = 'block';
+            updateOwnerStats();
+        }
+
+        function updateLogEntries() {
+            const logDiv = document.getElementById('logEntries');
+            logDiv.innerHTML = farmData.logs.map(log => `
+                <div class="log-entry">
+                    <div class="log-date">${log.date}</div>
+                    <strong>${log.user}:</strong> ${log.trees.toLocaleString()} trees, ${log.mangoesPerTree} mangoes/tree
+                </div>
+            `).join('');
+        }
+
+        // Initialize
+        updateDashboard();
+    </script>
+</body>
+</html>

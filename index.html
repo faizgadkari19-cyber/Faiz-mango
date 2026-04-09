@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gadkari Mango Farm | Mobile Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="overlay" class="overlay" onclick="toggleMenu()"></div>
+
+    <div id="login-page">
+        <div class="login-card">
+            <h1 style="color: var(--primary); margin-bottom: 5px;">Gadkari Farm</h1>
+            <p style="color: #666; margin-bottom: 25px;">Management Portal</p>
+            <input type="text" id="username" placeholder="Username (owner/worker)">
+            <input type="password" id="password" placeholder="Password (admin123)">
+            <button class="btn-login" onclick="handleLogin()">Sign In</button>
+        </div>
+    </div>
+
+    <div id="dashboard">
+        <div class="mobile-nav">
+            <div class="menu-icon" onclick="toggleMenu()">☰</div>
+            <div id="mobile-title">Home</div>
+            <div>🥭</div>
+        </div>
+
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2 style="margin: 0;">Gadkari Farm</h2>
+                <small id="user-role-text"></small>
+            </div>
+            <div class="nav-item active" onclick="showSection('home', 'Home')">📊 1. Home</div>
+            <div class="nav-item" onclick="showSection('stock', 'Stock')">🌳 2. Stock</div>
+            <div class="nav-item" onclick="showSection('sale', 'Sales')">💰 3. Sales</div>
+            <div class="nav-item" onclick="showSection('requirement', 'Needs')">📋 4. Requirements</div>
+            <div class="nav-item logout-btn" onclick="location.reload()">Logout</div>
+        </div>
+
+        <div class="main-content">
+            <div id="home" class="section">
+                <div class="card">
+                    <h3>Production Overview</h3>
+                    <canvas id="pieChart"></canvas>
+                </div>
+                <div class="card">
+                    <h3>Monthly Yield</h3>
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+
+            <div id="stock" class="section hidden">
+                <div class="card">
+                    <button class="edit-btn worker-only" onclick="editData('trees')">Edit</button>
+                    <h4>Tree Inventory</h4>
+                    <p>Total Mango Trees: <b id="val-trees">240</b></p>
+                </div>
+                <div class="card">
+                    <button class="edit-btn worker-only" onclick="editData('produced')">Edit</button>
+                    <h4>Production</h4>
+                    <p>Dozens Produced: <b id="val-produced">1,500</b></p>
+                    <p>Dozens on the Way: <b id="val-otw">450</b></p>
+                </div>
+            </div>
+
+            <div id="sale" class="section hidden">
+                <div class="card">
+                    <button class="edit-btn worker-only" onclick="addSale()">+ New Sale</button>
+                    <h3>Sales History</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>Customer</th><th>Phone</th><th>Dozens</th><th>Rate</th></tr>
+                            </thead>
+                            <tbody id="sales-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="requirement" class="section hidden">
+                <div class="card">
+                    <button class="edit-btn worker-only" onclick="editData('workers')">Edit</button>
+                    <h4>Labor Force</h4>
+                    <p>Active Workers: <b id="val-workers">12</b></p>
+                </div>
+                <div class="card">
+                    <button class="edit-btn worker-only" onclick="editData('fert')">Edit</button>
+                    <h4>Farm Maintenance</h4>
+                    <p>Fertilization Rounds: <b id="val-fert">5</b></p>
+                    <p>Available Space (New Trees): <b id="val-space">85</b></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
